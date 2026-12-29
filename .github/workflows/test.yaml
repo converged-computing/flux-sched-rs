@@ -1,0 +1,50 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+  # The bindings are checked against the latest flux-sched containers
+  # every Thursday at 2:10.
+  schedule:
+    - cron: '10 2 * * 4'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - fluxrm/flux-sched:noble
+          - fluxrm/flux-sched:bookworm-amd64
+          - fluxrm/flux-sched:fedora40
+          - fluxrm/flux-sched:el9
+
+    container:
+      image: ${{ matrix.image }}
+      options: --user root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      # flux-sched is installed in /usr/lib or /usr/lib64 by distribution.
+      - name: Find flux-sched
+        run: |
+          lib=$(find /usr /opt -name 'libreapi_cli.so' 2>/dev/null | head -n 1)
+          test -n "$lib"
+          echo "FLUX_SCHED_LIB_DIR=$(dirname "$lib")" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: cargo test

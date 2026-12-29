@@ -1,0 +1,17 @@
+[package]
+name = "flux-sched-rs"
+version = "0.0.1"
+edition = "2021"
+description = "Rust bindings for Fluxion (flux-sched), the graph-based scheduler of the Flux Framework"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/converged-computing/flux-sched-rs"
+keywords = ["flux", "fluxion", "scheduler", "hpc"]
+categories = ["api-bindings"]
+links = "reapi_cli"
+build = "build.rs"
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
